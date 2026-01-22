@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - Employee Leave Management System</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-lg);
+      background-color: #f1f5f9;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      /* Card styles inherited from style.css .card */
+      padding: 2.5rem;
+      background: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: var(--space-xl);
+    }
+
+    .auth-logo {
+      font-size: 3rem;
+      margin-bottom: var(--space-sm);
+      display: inline-block;
+    }
+
+    .auth-title {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .auth-subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-lg);
+      background: #f1f5f9;
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 0.5rem;
+      text-align: center;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: white;
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .auth-form {
+      display: none;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    .form-footer {
+      margin-top: var(--space-xl);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .demo-credentials {
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+    }
+
+    .demo-credentials h4 {
+      color: var(--text-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .demo-credentials p {
+      margin-bottom: 0.125rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-container">
+    <div class="auth-card card">
+      <div class="auth-header">
+        <div class="auth-logo">🏢</div>
+        <h1 class="auth-title">Leave Management</h1>
+        <p class="auth-subtitle">Official Employee Portal</p>
+      </div>
+
+      <div id="alertContainer"></div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Login</button>
+        <button class="auth-tab" data-tab="register">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form active">
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="name@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%">
+          <span id="loginBtnText">Sign In</span>
+          <div id="loginSpinner" class="spinner hidden"></div>
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form">
+        <div class="flex gap-md">
+          <div class="form-group" style="flex: 1">
+            <label class="form-label" for="registerFirstName">First Name</label>
+            <input type="text" id="registerFirstName" class="form-input" placeholder="John" required />
+          </div>
+
+          <div class="form-group" style="flex: 1">
+            <label class="form-label" for="registerLastName">Last Name</label>
+            <input type="text" id="registerLastName" class="form-input" placeholder="Doe" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="registerEmail">Email</label>
+          <input type="email" id="registerEmail" class="form-input" placeholder="name@company.com" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="registerPassword">Password</label>
+          <input type="password" id="registerPassword" class="form-input" placeholder="Minimum 6 characters" required
+            minlength="6" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="registerRole">Role</label>
+          <select id="registerRole" class="form-select" required>
+            <option value="employee">Employee</option>
+            <option value="manager">Manager</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="registerDepartment">Department</label>
+          <select id="registerDepartment" class="form-select" required>
+            <option value="" disabled selected>Select Department</option>
+            <option value="IT">IT</option>
+            <option value="HR">HR</option>
+            <option value="Sales">Sales</option>
+            <option value="Marketing">Marketing</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%">
+          <span id="registerBtnText">Create Account</span>
+          <div id="registerSpinner" class="spinner hidden"></div>
+        </button>
+      </form>
+
+      <div class="form-footer">
+        <p>&copy; 2026 Employee Leave Management System</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+
+</html>

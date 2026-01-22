@@ -1,0 +1,38 @@
+{
+  "name": "employee-leave-management-system",
+  "version": "1.0.0",
+  "description": "Industry-grade Employee Leave Management System with automated workflows",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "db:setup": "node server/config/setupDatabase.js",
+    "docker:up": "docker-compose up -d --build",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "seed:win": "powershell -ExecutionPolicy Bypass -File ./seed.ps1",
+    "seed:linux": "./seed.sh"
+  },
+  "keywords": [
+    "leave-management",
+    "employee",
+    "hrms",
+    "leave-tracking"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.6.5",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.3.1",
+    "joi": "^17.11.0",
+    "express-rate-limit": "^7.1.5",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

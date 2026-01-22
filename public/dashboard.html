@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Employee Leave Management System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+
+<body>
+    <!-- Background shapes removed for minimal theme -->
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">🏢 Leave Management</div>
+            <div class="navbar-menu">
+                <a href="/dashboard.html" style="font-weight: 600;">Dashboard</a>
+                <a href="/calendar.html">Calendar</a>
+                <div class="navbar-user">
+                    <div class="user-avatar" id="userAvatar"></div>
+                    <div class="user-info">
+                        <div class="user-name" id="userName"></div>
+                        <div class="user-role" id="userRole"></div>
+                    </div>
+                    <button class="btn btn-secondary btn-icon" onclick="logout()" title="Logout">Logout</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="dashboard">
+        <div class="container">
+            <div id="alertContainer"></div>
+
+            <!-- Stats Grid -->
+            <div class="dashboard-grid" id="statsGrid">
+                <!-- Stats cards will be dynamically inserted here -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mb-xl">
+                <div class="card-header">
+                    <h2 class="card-title">Quick Actions</h2>
+                </div>
+                <div class="flex gap-md" style="flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="openLeaveRequestModal()">Request Leave</button>
+                    <button class="btn btn-secondary" onclick="loadMyRequests()">My Requests</button>
+                    <button class="btn btn-secondary" id="pendingBtn" onclick="loadPendingRequests()"
+                        style="display: none;">Pending Approvals</button>
+                </div>
+            </div>
+
+            <!-- Tabs for different views -->
+            <div class="card">
+                <div class="tabs" id="mainTabs">
+                    <button class="tab active" data-tab="myRequests">My Leave Requests</button>
+                    <button class="tab" id="teamTab" data-tab="teamRequests" style="display: none;">Team
+                        Requests</button>
+                </div>
+
+                <!-- My Requests Tab -->
+                <div class="tab-content active" id="myRequestsTab">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Leave Type</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Days</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="myRequestsTable">
+                                <tr>
+                                    <td colspan="6" class="text-center" style="padding: var(--space-2xl);">
+                                        <div class="spinner" style="margin: 0 auto;"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Team Requests Tab (Manager only) -->
+                <div class="tab-content" id="teamRequestsTab">
+                    <div class="table-container">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Leave Type</th>
+                                    <th>Start - End</th>
+                                    <th>Days</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teamRequestsTable">
+                                <tr>
+                                    <td colspan="6" class="text-center" style="padding: var(--space-2xl);">
+                                        Click "Pending Approvals" to see requests
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Request Modal -->
+    <div class="modal" id="leaveRequestModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Request Leave</h3>
+                <button class="modal-close" onclick="closeLeaveRequestModal()">&times;</button>
+            </div>
+            <form id="leaveRequestForm">
+                <div class="form-group">
+                    <label class="form-label" for="leaveType">Leave Type</label>
+                    <select id="leaveType" class="form-select" required>
+                        <option value="">Loading...</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-md">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label" for="startDate">Start Date</label>
+                        <input type="date" id="startDate" class="form-input" required>
+                    </div>
+
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label" for="endDate">End Date</label>
+                        <input type="date" id="endDate" class="form-input" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reason">Reason</label>
+                    <textarea id="reason" class="form-textarea"
+                        placeholder="Please provide a reason for your leave request..." required
+                        minlength="10"></textarea>
+                </div>
+
+                <div class="flex gap-md">
+                    <button type="button" class="btn btn-secondary" style="flex: 1;"
+                        onclick="closeLeaveRequestModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">
+                        <span id="submitBtnText">Submit Request</span>
+                        <div id="submitSpinner" class="spinner hidden"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Approval Modal -->
+    <div class="modal" id="approvalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Review Leave Request</h3>
+                <button class="modal-close" onclick="closeApprovalModal()">&times;</button>
+            </div>
+            <div id="approvalDetails"></div>
+            <form id="approvalForm">
+                <input type="hidden" id="approvalRequestId">
+                <div class="form-group">
+                    <label class="form-label" for="approvalComments">Comments (Optional)</label>
+                    <textarea id="approvalComments" class="form-textarea" placeholder="Add any comments..."></textarea>
+                </div>
+
+                <div class="flex gap-md">
+                    <button type="button" class="btn btn-danger" style="flex: 1;"
+                        onclick="processLeaveRequest('rejected')">Reject</button>
+                    <button type="button" class="btn btn-success" style="flex: 1;"
+                        onclick="processLeaveRequest('approved')">Approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+
+</html>
